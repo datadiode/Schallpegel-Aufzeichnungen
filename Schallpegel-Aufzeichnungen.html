@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+Schallpegel-Aufzeichnungen.html
+SPDX-FileCopyrightText: none
+SPDX-License-Identifier: CC0-1.0
+-->
+<meta charset="UTF-8">
+<title>Schallpegel-Aufzeichnungen</title>
+<script src="https://unpkg.com/plotly.js-dist-min@2.18.2/plotly.min.js"></script>
+
+<style>
+body {
+    user-select: none;
+}
+h3 {
+    margin-top: 0px;
+    position: absolute;
+}
+h5 {
+    position: absolute;
+}
+textarea {
+    position: absolute;
+    margin-top: 45px;
+    white-space: pre;
+    resize: none;
+}
+div.plotdiv {
+    margin-left: 18em;
+    height: 300px;
+    width: 43200px;
+}
+</style>
+
+<body>
+<h3>Schallpegel-Aufzeichnungen</h3>
+<h5>Rechtsklick &rArr; Vogelperspektive ein/aus</h5>
+<script src='Schallpegel-Aufzeichnungen.js'></script>
+<script>
+
+var eagleview;
+
+onload = function()
+{
+    eagleview = document.body.clientWidth / document.body.scrollWidth;
+}
+
+oncontextmenu = function()
+{
+    document.body.style.zoom = document.body.style.zoom ? "" : eagleview;
+    return false;
+}
+
+var textarea = document.getElementById('content');
+var lines = textarea.innerHTML.split('\n');
+textarea.rows = lines.length;
+
+for (var line of lines)
+{
+    if (!/^\d/.test(line))
+        continue;
+
+    var vals = line.split(',');	
+    var target = document.getElementById(vals[4]);
+    if (target)
+        continue;
+
+    document.writeln("<div class='plotdiv' id='" + vals[4] + "'></div>");
+
+    var trace = {
+        x: new Int32Array(43201),
+        y: new Int16Array(43201),
+        type: 'scatter'
+    }
+
+    var layout = {
+        xaxis: {
+            tickvals: [],
+            ticktext: []
+        },
+        yaxis: {
+            title: 'dbA'
+        },
+        showlegend: false,
+        margin: {
+            l: 50,
+            r: 50,
+            b: 20,
+            t: 10,
+        },
+        shapes: [
+            {
+                type: 'line',
+                x0: 28800,
+                y0: 50,
+                x1: 28800 + 43201,
+                y1: 50,
+                line: {
+                    color: 'rgb(255, 0, 0)',
+                    dash:'dot'
+                }
+            }
+        ]
+    };
+
+    var data = [trace];
+
+    var date = new Date(vals[4] + " " + vals[3]);
+    layout.yaxis.title = date.toString().slice(0, 15) + "  dbA";
+    for (var i = 0; i <= 43200; ++i)
+    {
+        var tick = 28800 + i;
+        trace.x[i] = tick;
+        trace.y[i] = 0;
+        if (i % 900 == 0)
+        {
+            var j = Math.floor(i / 900);
+            layout.xaxis.tickvals[j] = tick;
+            layout.xaxis.ticktext[j] = Math.floor(tick / 3600).toString() + ':' + (Math.floor(tick / 60) % 60).toString().padStart(2, '0');
+        }
+    }
+
+    for (var line2 of lines)
+    {
+        if (!/^\d/.test(line2))
+            continue;
+
+        var vals2 = line2.split(',');			
+        if (vals2[4] != vals[4])
+            continue;
+
+        var time = new Date(vals2[4] + " " + vals2[3]);
+        var tick = time.getHours() * 3600 + time.getMinutes() * 60 + time.getSeconds();
+        var i = tick - 28800;
+        if (i >= 0 && i <= 43200)
+        {
+            trace.y[i] = parseFloat(vals2[1]);
+        }
+    }
+    Plotly.newPlot(vals[4], data, layout);
+}
+</script>
+</body>
