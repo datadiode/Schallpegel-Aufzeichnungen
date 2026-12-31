@@ -25,10 +25,13 @@ textarea {
     white-space: pre;
     resize: none;
 }
-div.plotdiv {
+div.plot {
     margin-left: 18em;
     height: 300px;
     width: 43200px;
+}
+div.hide {
+    display: none;
 }
 </style>
 
@@ -53,19 +56,17 @@ oncontextmenu = function()
 
 var textarea = document.getElementById('content');
 var lines = textarea.innerHTML.split('\n');
+lines.pop();
+lines = lines.sort((a, b) => a.slice(-10).localeCompare(b.slice(-10)));
+textarea.innerHTML = lines.join('\n');
 textarea.rows = lines.length;
 
 for (var line of lines)
 {
-    if (!/^\d/.test(line))
-        continue;
-
     var vals = line.split(',');	
     var target = document.getElementById(vals[4]);
     if (target)
         continue;
-
-    document.writeln("<div class='plotdiv' id='" + vals[4] + "'></div>");
 
     var trace = {
         x: new Int32Array(43201),
@@ -120,11 +121,10 @@ for (var line of lines)
         }
     }
 
+    var hit = false;
+
     for (var line2 of lines)
     {
-        if (!/^\d/.test(line2))
-            continue;
-
         var vals2 = line2.split(',');			
         if (vals2[4] != vals[4])
             continue;
@@ -135,8 +135,11 @@ for (var line of lines)
         if (i >= 0 && i <= 43200)
         {
             trace.y[i] = parseFloat(vals2[1]);
+            hit = true;
         }
     }
+
+    document.writeln("<div class='plot" + (hit ? "" : " hide") + "' id='" + vals[4] + "'></div>");
     Plotly.newPlot(vals[4], data, layout);
 }
 </script>
