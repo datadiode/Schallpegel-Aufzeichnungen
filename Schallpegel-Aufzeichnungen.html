@@ -9,6 +9,17 @@ SPDX-License-Identifier: CC0-1.0
 <script src="https://unpkg.com/plotly.js-dist-min@2.18.2/plotly.min.js"></script>
 
 <style>
+div.print {
+	display: none !important;
+}
+@MEDIA print {
+    div.print {
+        display: block !important;
+    }
+    div.noprint {
+        display: none !important;
+    }
+}
 body {
     user-select: none;
 }
@@ -35,7 +46,10 @@ div.hide {
 }
 </style>
 
-<body>
+<div class='print'>
+Die Druckfunktion ist für diese Seite aus technischen Gründen nicht verfügbar.
+</div>
+<div class='noprint'>
 <h3>Schallpegel-Aufzeichnungen</h3>
 <h5>Rechtsklick &rArr; Vogelperspektive ein/aus</h5>
 <script src='Schallpegel-Aufzeichnungen.js'></script>
@@ -58,8 +72,8 @@ var textarea = document.getElementById('content');
 var lines = textarea.innerHTML.split('\n');
 lines.pop();
 lines = lines.sort((a, b) => a.slice(-10).localeCompare(b.slice(-10)));
-textarea.innerHTML = lines.join('\n');
-textarea.rows = lines.length;
+textarea.innerHTML = ['NO,MeaValue,Weighting,Time,Date'].concat(lines).join('\n');
+textarea.rows = lines.length + 1;
 
 for (var line of lines)
 {
@@ -143,4 +157,4 @@ for (var line of lines)
     Plotly.newPlot(vals[4], data, layout);
 }
 </script>
-</body>
+</div>
