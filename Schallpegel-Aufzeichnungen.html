@@ -94,7 +94,8 @@ for (var line of lines)
             ticktext: []
         },
         yaxis: {
-            title: 'dbA'
+            title: 'dbA',
+            tickvals: [30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130]
         },
         showlegend: false,
         margin: {
@@ -126,7 +127,7 @@ for (var line of lines)
     {
         var tick = 28800 + i;
         trace.x[i] = tick;
-        trace.y[i] = 0;
+        trace.y[i] = 30;
         if (i % 900 == 0)
         {
             var j = Math.floor(i / 900);
